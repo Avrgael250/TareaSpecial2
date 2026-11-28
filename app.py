@@ -39,7 +39,76 @@ def responder(pregunta, modelo, respuestas):
 
 
 st.set_page_config(page_title="Asistente Virtual UPQ")
-st.title("Asistente Oficial UPQ")
+
+if "modo_oscuro" not in st.session_state:
+    st.session_state.modo_oscuro = False
+
+col_titulo, col_tema = st.columns([4, 1])
+with col_titulo:
+    st.title("Asistente Oficial UPQ")
+with col_tema:
+    texto_boton = "Modo Claro" if st.session_state.modo_oscuro else "Modo Oscuro"
+    if st.button(texto_boton, use_container_width=True):
+        st.session_state.modo_oscuro = not st.session_state.modo_oscuro
+        st.rerun()
+
+if st.session_state.modo_oscuro:
+    fondo = "#0E1117"
+    texto_color = "#FAFAFA"
+    caja_fondo = "#1E222B"
+    franja_roja = "rgba(200, 16, 46, 0.25)"
+    franja_azul = "rgba(30, 80, 180, 0.25)"
+else:
+    fondo = "#FFFFFF"
+    texto_color = "#0B2265"
+    caja_fondo = "#F0F2F6"
+    franja_roja = "rgba(200, 16, 46, 0.35)"
+    franja_azul = "rgba(11, 34, 101, 0.35)"
+
+st.markdown(
+    f"""
+    <style>
+    .stApp {{
+        background-color: {fondo};
+        background-image: linear-gradient(
+            -30deg,
+            transparent 0%,
+            transparent 10%,
+            {franja_roja} 10%,
+            {franja_roja} 17%,
+            transparent 17%,
+            transparent 38%,
+            {franja_azul} 38%,
+            {franja_azul} 46%,
+            transparent 46%,
+            transparent 50%,
+            {franja_azul} 50%,
+            {franja_azul} 58%,
+            transparent 58%,
+            transparent 82%,
+            {franja_roja} 82%,
+            {franja_roja} 89%,
+            transparent 89%,
+            transparent 100%
+        );
+        background-attachment: fixed;
+    }}
+    [data-testid="stHeader"], [data-testid="stBottom"] {{
+        background: transparent !important;
+    }}
+    .stApp h1, .stApp p, .stApp span, .stApp div {{
+        color: {texto_color};
+    }}
+    [data-testid="stChatMessage"] {{
+        background-color: {caja_fondo};
+        border-radius: 10px;
+        padding: 10px;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.write("Pregúntame sobre trámites, becas, carreras, horarios o contacto.")
 
 modelo = cargar_modelo()
