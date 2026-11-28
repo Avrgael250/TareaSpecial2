@@ -56,12 +56,22 @@ if st.session_state.modo_oscuro:
     fondo = "#0E1117"
     texto_color = "#FAFAFA"
     caja_fondo = "#1E222B"
+    boton_fondo = "#262730"
+    boton_borde = "#4A4E59"
+    boton_hover = "#363945"
+    input_fondo = "#1E222B"
+    input_borde = "#4A4E59"
     franja_roja = "rgba(200, 16, 46, 0.25)"
     franja_azul = "rgba(30, 80, 180, 0.25)"
 else:
     fondo = "#FFFFFF"
     texto_color = "#0B2265"
     caja_fondo = "#F0F2F6"
+    boton_fondo = "#FFFFFF"
+    boton_borde = "#C8102E"
+    boton_hover = "#F0F2F6"
+    input_fondo = "#FFFFFF"
+    input_borde = "#C8102E"
     franja_roja = "rgba(200, 16, 46, 0.35)"
     franja_azul = "rgba(11, 34, 101, 0.35)"
 
@@ -93,8 +103,38 @@ st.markdown(
         );
         background-attachment: fixed;
     }}
-    [data-testid="stHeader"], [data-testid="stBottom"] {{
+    [data-testid="stHeader"] {{
         background: transparent !important;
+    }}
+    [data-testid="stBottom"],
+    [data-testid="stBottom"] > div,
+    [data-testid="stBottom"] > div > div {{
+        background-color: {fondo} !important;
+        background: {fondo} !important;
+    }}
+    [data-testid="stChatInput"] > div {{
+        background-color: {input_fondo} !important;
+        border: 1px solid {input_borde} !important;
+    }}
+    [data-testid="stChatInput"] textarea {{
+        color: {texto_color} !important;
+        -webkit-text-fill-color: {texto_color} !important;
+    }}
+    [data-testid="stChatInput"] textarea::placeholder {{
+        color: {texto_color} !important;
+        opacity: 0.6 !important;
+    }}
+    .stButton > button {{
+        background-color: {boton_fondo} !important;
+        border: 1px solid {boton_borde} !important;
+        color: {texto_color} !important;
+    }}
+    .stButton > button:hover {{
+        background-color: {boton_hover} !important;
+        border-color: {boton_borde} !important;
+    }}
+    .stButton > button p, .stButton > button span {{
+        color: {texto_color} !important;
     }}
     .stApp h1, .stApp p, .stApp span, .stApp div {{
         color: {texto_color};
