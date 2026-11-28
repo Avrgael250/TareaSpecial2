@@ -52,8 +52,9 @@ def cargar_corpus(ruta=CSV_PATH):
 
 def crear_modelos():
     vectorizador = TfidfVectorizer(
+        analyzer="char_wb",
         strip_accents="unicode",
-        ngram_range=(1, 2),
+        ngram_range=(2, 5),
         sublinear_tf=True,
     )
     return {
@@ -75,8 +76,9 @@ def crear_modelos():
                 (
                     "tfidf",
                     TfidfVectorizer(
+                        analyzer="char_wb",
                         strip_accents="unicode",
-                        ngram_range=(1, 2),
+                        ngram_range=(2, 5),
                         sublinear_tf=True,
                     ),
                 ),

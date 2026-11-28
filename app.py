@@ -6,7 +6,7 @@ import streamlit as st
 BASE_DIR = Path(__file__).parent
 MODELO_PATH = BASE_DIR / "modelo.pkl"
 CSV_PATH = BASE_DIR / "datos" / "corpus_upq.csv"
-UMBRAL_CONFIANZA = 0.35
+UMBRAL_CONFIANZA = 0.15
 
 MENSAJE_FALLBACK = (
     "No estoy seguro de haber entendido tu pregunta. Intenta reformularla con "
@@ -31,11 +31,19 @@ def responder(pregunta, modelo, respuestas):
     if not texto:
         return MENSAJE_FALLBACK
     probabilidades = modelo.predict_proba([texto])[0]
-    indice = probabilidades.argmax()
-    if probabilidades[indice] < UMBRAL_CONFIANZA:
+    orden = probabilidades.argsort()[::-1]
+    mejor = orden[0]
+    intencion = modelo.classes_[mejor]
+    if intencion == "fuera_de_tema":
         return MENSAJE_FALLBACK
-    intencion = modelo.classes_[indice]
-    return respuestas.get(intencion, MENSAJE_FALLBACK)
+    if probabilidades[mejor] >= UMBRAL_CONFIANZA:
+        return respuestas.get(intencion, MENSAJE_FALLBACK)
+    sugerencias = [
+        modelo.classes_[i].replace("_", " ")
+        for i in orden[:3]
+        if modelo.classes_[i] != "fuera_de_tema"
+    ][:2]
+    return MENSAJE_FALLBACK + " ¿Quisiste preguntar sobre: " + " o ".join(sugerencias) + "?"
 
 
 st.set_page_config(page_title="Asistente Virtual UPQ")
