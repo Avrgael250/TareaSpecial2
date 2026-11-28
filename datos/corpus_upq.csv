@@ -239,3 +239,23 @@ holi,saludo,"Hola, soy el asistente virtual de la UPQ. Puedo informarte sobre ca
 hi,saludo,"Hola, soy el asistente virtual de la UPQ. Puedo informarte sobre carreras, becas, admisión, ubicación, contacto y horarios. ¿En qué te ayudo?",Respuesta de cortesía del asistente,confirmada_en_fuente_publica
 ¿cómo estás?,saludo,"Hola, soy el asistente virtual de la UPQ. Puedo informarte sobre carreras, becas, admisión, ubicación, contacto y horarios. ¿En qué te ayudo?",Respuesta de cortesía del asistente,confirmada_en_fuente_publica
 "hola, ¿me ayudas?",saludo,"Hola, soy el asistente virtual de la UPQ. Puedo informarte sobre carreras, becas, admisión, ubicación, contacto y horarios. ¿En qué te ayudo?",Respuesta de cortesía del asistente,confirmada_en_fuente_publica
+cuál es la mejor pizza de la ciudad,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+quién es el campeón de la liga,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cómo se cocina arroz,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+qué película me recomiendas,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cuánto mide el everest,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cuál es la temperatura de mañana,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cómo cambio la llanta de mi carro,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+me gusta el futbol,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+qué música está de moda,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cuántas calorías tiene una manzana,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cómo hago una cita con el dentista,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+qué día es hoy,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+escríbeme un chiste,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cuál es el dólar hoy,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cómo se juega ajedrez,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+quién ganó el oscar,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cómo invierto en acciones,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+dónde compro zapatos baratos,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+qué signo soy si nací en mayo,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
+cuál es la contraseña de mi wifi,fuera_de_tema,fallback,ejemplos_fuera_de_tema,no_aplica
