@@ -15,7 +15,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
@@ -26,6 +26,8 @@ MODELO_PATH = BASE_DIR / "modelo.pkl"
 VECTORIZADOR_PATH = BASE_DIR / "vectorizador.pkl"
 METRICAS_PATH = BASE_DIR / "resultados" / "metricas_modelos.json"
 RANDOM_STATE = 42
+MIN_EJEMPLOS_POR_INTENCION = 20
+UMBRAL_CONFIANZA = 0.25
 
 
 def cargar_corpus(ruta=CSV_PATH):
@@ -45,8 +47,16 @@ def cargar_corpus(ruta=CSV_PATH):
     if datos["texto"].duplicated().any():
         raise ValueError("El corpus contiene preguntas duplicadas.")
     cantidades = datos.groupby("intencion")["texto"].size()
-    if (cantidades < 2).any():
-        raise ValueError("Cada intención debe tener al menos dos preguntas.")
+    insuficientes = cantidades[cantidades < MIN_EJEMPLOS_POR_INTENCION]
+    if not insuficientes.empty:
+        detalle = ", ".join(
+            f"{intencion} ({cantidad})"
+            for intencion, cantidad in insuficientes.items()
+        )
+        raise ValueError(
+            f"Cada intención requiere al menos {MIN_EJEMPLOS_POR_INTENCION} "
+            f"preguntas; faltan ejemplos en: {detalle}."
+        )
     return datos
 
 
@@ -57,19 +67,30 @@ def crear_modelos():
         ngram_range=(2, 5),
         sublinear_tf=True,
     )
-    return {
-        "Regresión logística": Pipeline(
-            [
-                ("tfidf", vectorizador),
-                (
-                    "clasificador",
-                    LogisticRegression(
-                        max_iter=2000,
-                        class_weight="balanced",
-                        random_state=RANDOM_STATE,
-                    ),
+    clasificador_logistico = Pipeline(
+        [
+            ("tfidf", vectorizador),
+            (
+                "clasificador",
+                LogisticRegression(
+                    max_iter=2000,
+                    class_weight="balanced",
+                    random_state=RANDOM_STATE,
                 ),
-            ]
+            ),
+        ]
+    )
+    return {
+        "Regresión logística": GridSearchCV(
+            clasificador_logistico,
+            param_grid={"clasificador__C": [0.5, 1, 2, 4, 8, 16]},
+            scoring="f1_macro",
+            cv=StratifiedKFold(
+                n_splits=3,
+                shuffle=True,
+                random_state=RANDOM_STATE,
+            ),
+            n_jobs=1,
         ),
         "Naive Bayes": Pipeline(
             [
@@ -101,6 +122,23 @@ def evaluar_modelos(datos):
     for nombre, modelo in modelos.items():
         modelo.fit(X_train, y_train)
         predicciones = modelo.predict(X_test)
+        probabilidades = modelo.predict_proba(X_test)
+        confianza = probabilidades.max(axis=1)
+        respondidas = (predicciones != "fuera_de_tema") & (
+            confianza >= UMBRAL_CONFIANZA
+        )
+        etiquetas_reales = y_test.to_numpy()
+        preguntas_de_dominio = etiquetas_reales != "fuera_de_tema"
+        precision_respuestas = (
+            float((predicciones[respondidas] == etiquetas_reales[respondidas]).mean())
+            if respondidas.any()
+            else 0.0
+        )
+        cobertura_respuestas = (
+            float((respondidas & preguntas_de_dominio).sum() / preguntas_de_dominio.sum())
+            if preguntas_de_dominio.any()
+            else 0.0
+        )
         resultados[nombre] = {
             "f1_macro": float(f1_score(y_test, predicciones, average="macro")),
             "precision_macro": float(
@@ -110,6 +148,12 @@ def evaluar_modelos(datos):
                 recall_score(y_test, predicciones, average="macro", zero_division=0)
             ),
             "accuracy": float(accuracy_score(y_test, predicciones)),
+            "umbral_confianza": UMBRAL_CONFIANZA,
+            "precision_respuestas_aceptadas": precision_respuestas,
+            "cobertura_preguntas_de_dominio": cobertura_respuestas,
+            "respuestas_fuera_de_dominio": int(
+                ((etiquetas_reales == "fuera_de_tema") & respondidas).sum()
+            ),
             "etiquetas": sorted(datos["intencion"].unique().tolist()),
             "matriz_confusion": confusion_matrix(
                 y_test, predicciones, labels=sorted(datos["intencion"].unique())
@@ -122,6 +166,11 @@ def evaluar_modelos(datos):
                 zero_division=0,
             ),
         }
+        if hasattr(modelo, "best_params_"):
+            resultados[nombre]["f1_macro_validacion_cruzada"] = float(
+                modelo.best_score_
+            )
+            resultados[nombre]["parametros_seleccionados"] = modelo.best_params_
     return resultados, modelos
 
 
@@ -135,7 +184,8 @@ def entrenar_y_guardar():
     )
 
     seleccionado = max(resultados, key=lambda nombre: resultados[nombre]["f1_macro"])
-    modelo_final = modelos[seleccionado]
+    modelo_evaluado = modelos[seleccionado]
+    modelo_final = getattr(modelo_evaluado, "best_estimator_", modelo_evaluado)
     modelo_final.fit(datos["texto"], datos["intencion"])
     joblib.dump(modelo_final, MODELO_PATH)
     joblib.dump(modelo_final.named_steps["tfidf"], VECTORIZADOR_PATH)
@@ -147,6 +197,12 @@ def entrenar_y_guardar():
             f"precisión={metricas['precision_macro']:.3f}, "
             f"recall={metricas['recall_macro']:.3f}"
         )
+        if "f1_macro_validacion_cruzada" in metricas:
+            print(
+                f"F1 macro en validación cruzada: "
+                f"{metricas['f1_macro_validacion_cruzada']:.3f} | "
+                f"Parámetros: {metricas['parametros_seleccionados']}"
+            )
         print("Matriz de confusión (orden de etiquetas en metricas_modelos.json):")
         for fila in metricas["matriz_confusion"]:
             print(fila)

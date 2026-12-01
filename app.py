@@ -6,7 +6,7 @@ import streamlit as st
 BASE_DIR = Path(__file__).parent
 MODELO_PATH = BASE_DIR / "modelo.pkl"
 CSV_PATH = BASE_DIR / "datos" / "corpus_upq.csv"
-UMBRAL_CONFIANZA = 0.15
+UMBRAL_CONFIANZA = 0.25
 
 MENSAJE_FALLBACK = (
     "No estoy seguro de haber entendido tu pregunta. Intenta reformularla con "
